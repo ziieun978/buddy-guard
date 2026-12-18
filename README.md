@@ -1,0 +1,68 @@
+# claude-hooks
+
+Claude Code용 hook 2개 모음. **Windows + Python 3** 전용이에요.
+
+| 파일 | 이벤트 | 하는 일 |
+|---|---|---|
+| `block_env.py` | `PreToolUse` | `.env` 읽기를 막고, `git add/commit/push` 직전에 비밀키(API 키, 비밀번호 대입 등)를 검사해서 있으면 막아요. 막을 때는 캐릭터가 팝업으로 알려요 (`notify_done.py`와 같은 폴더에 있을 때) |
+| `notify_done.py` | `UserPromptSubmit` `PostToolUse` `Stop` | **긴 작업**(1분 이상)일 때만 캐릭터가 말해요. 작업 중에는 3분마다 "아직 하는 중" 팝업, 끝나면 소리와 완료 팝업이에요. 캐릭터는 세션마다 고정, 문구와 등급은 매번 랜덤이에요 |
+
+## 설치
+
+1. 파일을 `~/.claude/hooks`에 복사해요. 같은 이름의 파일이 있으면 덮어써지니 먼저 확인하세요.
+
+   ```powershell
+   New-Item -ItemType Directory -Force "$HOME\.claude\hooks"
+   Copy-Item .\*.py "$HOME\.claude\hooks\"
+   ```
+
+2. `~/.claude/settings.json`에 아래를 추가해요. 이미 `hooks`가 있으면 항목만 합쳐 주세요.
+
+   ```json
+   {
+     "hooks": {
+       "PreToolUse": [
+         {
+           "matcher": "Read|Grep|Glob|Bash",
+           "hooks": [{ "type": "command", "command": "python ~/.claude/hooks/block_env.py" }]
+         }
+       ],
+       "UserPromptSubmit": [
+         { "hooks": [{ "type": "command", "command": "python ~/.claude/hooks/notify_done.py start" }] }
+       ],
+       "PostToolUse": [
+         { "hooks": [{ "type": "command", "command": "python ~/.claude/hooks/notify_done.py tick" }] }
+       ],
+       "Stop": [
+         { "hooks": [{ "type": "command", "command": "python ~/.claude/hooks/notify_done.py done" }] }
+       ]
+     }
+   }
+   ```
+
+3. Claude Code를 새로 시작하고 `/hooks`에서 hook들이 보이는지 확인해요.
+
+긴 작업의 기준은 `notify_done.py` 맨 위 `LONG_SEC`(60초)와 `TICK_SEC`(180초)로 바꿀 수 있어요.
+
+## 내 캐릭터 쓰기 (선택)
+
+`~/.claude/hooks/buddy.json`을 만들면 그 캐릭터만 나와요. 없으면 내장 5종 중 세션마다 하나가 정해져요. `"일반"만 필수예요. `"중간"`은 작업 중 팝업, `"차단_env"`와 `"차단_secret"`은 `.env`/비밀키를 막았을 때 문구이고, 없으면 기본 문구를 써요.
+
+```json
+{
+  "name": "내 펫",
+  "일반": ["다 됐어."], "레어": ["오늘도 수고했어."], "전설": ["최고였어!"],
+  "중간": ["아직 하는 중이야."],
+  "차단_env": ["그 파일은 안 돼."], "차단_secret": ["키가 보여서 막았어."]
+}
+```
+
+내장 캐릭터를 늘리려면 `notify_done.py` 맨 위 `BUDDIES`에 항목을 추가하세요.
+
+## 한계
+
+- 비밀키 검사는 정규식이라 모르는 형식의 키는 놓칠 수 있고, `password = "..."` 같은 패턴은 가짜 경고가 날 수 있어요.
+- `git push`는 staged 변경만 검사해요. 이미 커밋된 키는 못 잡아요. 키가 올라갔다면 키를 폐기(rotate)하세요.
+- 작업 중 팝업은 도구가 실행될 때만 확인해서, 도구 하나가 오래 도는 동안에는 늦게 뜰 수 있어요.
+- 작업 시작 시각은 임시 폴더(`claude-buddy`)에 세션별로 저장돼요. 하루가 지난 기록은 자동으로 지워져요.
+- 팝업이 안 뜨면 Windows 알림 설정과 집중 지원(방해 금지)을 확인하세요.
