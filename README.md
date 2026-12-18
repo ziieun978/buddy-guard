@@ -9,18 +9,17 @@ Claude Code 플러그인. hook 2개 모음. **Windows + Python 3** 전용이에�
 
 ## 설치 (플러그인)
 
-Claude Code 2.1.275 이상에서 한 줄이에요.
-
-```text
-/plugin install buddy-guard --marketplace ziieun978/buddy-guard
-```
-
-터미널(PowerShell)에서 하려면 아래 두 줄이에요.
+Claude Code 2.1.275 이상이 필요해요. `--marketplace` 옵션이 마켓플레이스를 자동으로 등록하니 따로 추가하지 않아도 돼요.
 
 ```powershell
-claude plugin marketplace add ziieun978/buddy-guard
-claude plugin install buddy-guard@buddy-guard
+# 전역 설치 (내 모든 프로젝트에 적용)
+claude plugin install buddy-guard --marketplace ziieun978/buddy-guard
+
+# 지역 설치 (현재 프로젝트에만 적용)
+claude plugin install buddy-guard --marketplace ziieun978/buddy-guard --scope project
 ```
+
+`--scope`는 `user`(기본, 전역), `project`(이 프로젝트를 같이 쓰는 사람 모두), `local`(이 프로젝트에서 나만) 중에서 골라요. Claude Code 안에서는 `/plugin install buddy-guard --marketplace ziieun978/buddy-guard`로 전역 설치해요. 전역과 지역을 둘 다 설치하면 알림이 두 번 떠요.
 
 설치 뒤 Claude Code를 새로 시작하고 `/hooks`에서 hook들이 보이는지 확인해요. **Windows + Python 3**이 필요해요.
 

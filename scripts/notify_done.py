@@ -11,7 +11,7 @@ FIRST_TICK_SEC = 60  # 작업 중 첫 알림 시각
 TICK_SEC = 180       # 첫 알림 이후 알림 간격
 
 BUDDIES = {
-    "야크 Seatbelt": {
+    "야크": {
         "완료": ["음메... 끝났어.", "다 됐어. 벨트 풀어도 돼.", "...됐다.", "되새김 끝.", "털 한 올 안 빠뜨리고 끝냈어.", "벨트 단단히 맸지? 도착했어."],
         "중간": ["음메... 아직 가는 중이야.", "벨트 매고 기다려.", "천천히 되새기는 중."],
         "차단_env": ["음메! 그 파일은 못 열어.", "벨트 단단히 맸어. .env는 안 돼."],
@@ -71,7 +71,7 @@ def save_state(state):
 # /buddy 펫 정보는 hook 입력에 없어서, 대화 기록(transcript)에 /buddy가 붙여 둔 문장에서 찾는다.
 # 예: "/buddy pet, a yak named Seatbelt". 문장 형식이 바뀌면 못 찾고 내장 캐릭터로 대신한다.
 PET = re.compile(r"/buddy pet, an? ([A-Za-z][A-Za-z -]*?) named ([^\s.,\"\\]+)")
-SPECIES = {"yak": "야크 Seatbelt", "cat": "고양이", "dog": "강아지", "owl": "올빼미",
+SPECIES = {"yak": "야크", "cat": "고양이", "dog": "강아지", "owl": "올빼미",
            "turtle": "거북이", "tortoise": "거북이"}  # 영어 종류 → 내장 캐릭터 말투
 
 
