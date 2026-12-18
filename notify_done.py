@@ -56,7 +56,8 @@ DEFAULT_BLOCK = {"env": ["그 파일은 열 수 없어요."], "secret": ["비밀
 
 mode = sys.argv[1] if len(sys.argv) > 1 else "done"
 raw = "" if sys.stdin.isatty() else sys.stdin.read()
-sid = json.loads(raw).get("session_id") if raw.strip() else None
+data = json.loads(raw) if raw.strip() else {}
+sid = data.get("session_id")
 
 # 작업 시작 시각은 임시 폴더에 세션별로 저장한다.
 STATE_DIR = os.path.join(tempfile.gettempdir(), "claude-buddy")
@@ -76,8 +77,28 @@ def save_state(state):
         json.dump(state, f)
 
 
+# /buddy 펫 정보는 hook 입력에 없어서, 대화 기록(transcript)에 /buddy가 붙여 둔 문장에서 찾는다.
+# 예: "/buddy pet, a yak named Seatbelt". 문장 형식이 바뀌면 못 찾고 내장 캐릭터로 대신한다.
+PET = re.compile(r"/buddy pet, an? ([A-Za-z][A-Za-z -]*?) named ([^\s.,\"\\]+)")
+SPECIES = {"yak": "야크 Seatbelt", "cat": "고양이", "dog": "강아지", "owl": "올빼미",
+           "turtle": "거북이", "tortoise": "거북이"}  # 영어 종류 → 내장 캐릭터 말투
+
+
+def transcript_pet():
+    """대화 기록 끝부분에서 가장 최근의 (종류, 이름)을 찾는다. 없으면 None."""
+    path = data.get("transcript_path")
+    if not path or not os.path.exists(path):
+        return None
+    with open(path, "rb") as f:
+        f.seek(0, os.SEEK_END)
+        f.seek(max(0, f.tell() - 300_000))
+        text = f.read().decode("utf-8", errors="replace")
+    found = PET.findall(text)
+    return found[-1] if found else None
+
+
 def pick_buddy():
-    """(이름, 완료 문구 풀, 중간 문구, 차단 문구) 반환. buddy.json이 있으면 그 캐릭터, 없으면 세션별로 고정된 내장 캐릭터."""
+    """(이름, 완료 문구 풀, 중간 문구, 차단 문구) 반환. 우선순위: buddy.json > 내 /buddy 펫 > 세션별 내장 캐릭터."""
     buddy_file = os.path.join(os.path.expanduser("~"), ".claude", "hooks", "buddy.json")
     if os.path.exists(buddy_file):
         # 형식: {"name": "펫 이름", "일반": [...], "레어": [...], "전설": [...], "중간": [...],
@@ -88,9 +109,12 @@ def pick_buddy():
         block = {k: mine.get("차단_" + k) or DEFAULT_BLOCK[k] for k in DEFAULT_BLOCK}
         return mine["name"], pool, mine.get("중간") or DEFAULT_WORKING, block
     # session_id를 시드로 쓰면 같은 세션에서는 항상 같은 캐릭터. 입력이 없으면 매번 랜덤.
-    name = random.Random(sid).choice(list(BUDDIES)) if sid else random.choice(list(BUDDIES))
-    b = BUDDIES[name]
-    return name, b, b["중간"], {k: b["차단_" + k] for k in DEFAULT_BLOCK}
+    key = random.Random(sid).choice(list(BUDDIES)) if sid else random.choice(list(BUDDIES))
+    pet = transcript_pet()
+    if pet:  # 내 펫 종류의 말투를 쓰고, 모르는 종류면 위에서 고른 말투를 쓴다. 이름은 내 펫 이름.
+        key = SPECIES.get(pet[0].lower(), key)
+    b = BUDDIES[key]
+    return (pet[1] if pet else key), b, b["중간"], {k: b["차단_" + k] for k in DEFAULT_BLOCK}
 
 
 def ps_str(s):

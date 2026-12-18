@@ -5,7 +5,7 @@ Claude Code용 hook 2개 모음. **Windows + Python 3** 전용이에요.
 | 파일 | 이벤트 | 하는 일 |
 |---|---|---|
 | `block_env.py` | `PreToolUse` | `.env` 읽기를 막고, `git add/commit/push` 직전에 비밀키(API 키, 비밀번호 대입 등)를 검사해서 있으면 막아요. 막을 때는 캐릭터가 팝업으로 알려요 (`notify_done.py`와 같은 폴더에 있을 때) |
-| `notify_done.py` | `UserPromptSubmit` `PostToolUse` `Stop` | **긴 작업**(1분 이상)일 때만 캐릭터가 말해요. 작업 중에는 3분마다 "아직 하는 중" 팝업, 끝나면 소리와 완료 팝업이에요. 캐릭터는 세션마다 고정, 문구와 등급은 매번 랜덤이에요 |
+| `notify_done.py` | `UserPromptSubmit` `PostToolUse` `Stop` | **긴 작업**(1분 이상)일 때만 캐릭터가 말해요. 작업 중에는 3분마다 "아직 하는 중" 팝업, 끝나면 소리와 완료 팝업이에요. 말하는 캐릭터는 내 `/buddy` 펫(이름은 펫 이름, 말투는 펫 종류)이에요. 문구와 등급은 매번 랜덤이에요 |
 
 ## 설치
 
@@ -44,9 +44,15 @@ Claude Code용 hook 2개 모음. **Windows + Python 3** 전용이에요.
 
 긴 작업의 기준은 `notify_done.py` 맨 위 `LONG_SEC`(60초)와 `TICK_SEC`(180초)로 바꿀 수 있어요.
 
-## 내 캐릭터 쓰기 (선택)
+## 캐릭터 정하는 순서
 
-`~/.claude/hooks/buddy.json`을 만들면 그 캐릭터만 나와요. 없으면 내장 5종 중 세션마다 하나가 정해져요. `"일반"만 필수예요. `"중간"`은 작업 중 팝업, `"차단_env"`와 `"차단_secret"`은 `.env`/비밀키를 막았을 때 문구이고, 없으면 기본 문구를 써요.
+1. `~/.claude/hooks/buddy.json`이 있으면 그 캐릭터를 써요 (아래).
+2. 없으면 내 `/buddy` 펫을 써요. hook 입력에는 펫 정보가 없어서, 대화 기록 파일에 `/buddy`가 남긴 문장(`/buddy pet, a yak named Seatbelt`)에서 종류와 이름을 읽어요. 말투는 yak/cat/dog/owl/turtle(tortoise)만 준비돼 있고, 다른 종류는 이름만 쓰고 말투는 내장 캐릭터 중 세션마다 하나로 정해져요. `/buddy` 문장 형식이 바뀌면 못 찾을 수 있어요.
+3. 둘 다 없으면 내장 5종 중 세션마다 하나가 정해져요.
+
+## 내 캐릭터 직접 쓰기 (선택)
+
+`~/.claude/hooks/buddy.json`을 만들면 그 캐릭터만 나와요. `"일반"만 필수예요. `"중간"`은 작업 중 팝업, `"차단_env"`와 `"차단_secret"`은 `.env`/비밀키를 막았을 때 문구이고, 없으면 기본 문구를 써요.
 
 ```json
 {

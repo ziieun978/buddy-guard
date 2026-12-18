@@ -29,7 +29,7 @@ def buddy_says(kind):
     script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "notify_done.py")
     if os.path.exists(script):
         subprocess.run([sys.executable, script, "block", kind], text=True, encoding="utf-8",
-                       input=json.dumps({"session_id": data.get("session_id")}),
+                       input=json.dumps({k: data.get(k) for k in ("session_id", "transcript_path")}),
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
