@@ -30,7 +30,7 @@ claude plugin install buddy-guard --marketplace ziieun978/buddy-guard --scope pr
 ## 캐릭터 정하는 순서
 
 1. `~/.claude/hooks/buddy.json`이 있으면 그 캐릭터를 써요 (아래).
-2. 없으면 내 `/buddy` 펫을 써요. hook 입력에는 펫 정보가 없어서, 대화 기록 파일에 `/buddy`가 남긴 문장(`/buddy pet, a yak named Seatbelt`)에서 종류와 이름을 읽어요. 말투는 yak/cat/dog/owl/turtle(tortoise)만 준비돼 있고, 다른 종류는 이름만 쓰고 말투는 내장 캐릭터 중 세션마다 하나로 정해져요. `/buddy` 문장 형식이 바뀌면 못 찾을 수 있어요.
+2. 없으면 내 `/buddy` 펫을 써요. hook 입력에는 펫 정보가 없어서, 대화 기록 파일에 `/buddy`가 남긴 문장(`/buddy pet, a yak named Seatbelt`)에서 종류와 이름을 읽어요. 말투는 yak/cat/dog/owl/turtle(tortoise)만 준비돼 있고, 다른 종류는 이름만 쓰고 말투는 내장 캐릭터 중 세션마다 하나로 정해져요. 이 문장은 대화 기록에 가끔만 나와서, 한 번 찾은 펫은 임시 폴더(`claude-buddy/pet.json`)에 기억해 두고 문장이 없는 세션에서도 써요. `/buddy` 문장 형식이 바뀌면 못 찾을 수 있어요.
 3. 둘 다 없으면 내장 5종 중 세션마다 하나가 정해져요.
 
 ## 내 캐릭터 직접 쓰기 (선택)

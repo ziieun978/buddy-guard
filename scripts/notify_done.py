@@ -75,17 +75,25 @@ SPECIES = {"yak": "야크", "cat": "고양이", "dog": "강아지", "owl": "올�
            "turtle": "거북이", "tortoise": "거북이"}  # 영어 종류 → 내장 캐릭터 말투
 
 
+# 펫 문장은 대화 기록에 매번 있는 게 아니라 가끔만 나온다. 한 번 찾은 펫은 임시 폴더에 기억해 둔다.
+PET_CACHE = os.path.join(STATE_DIR, "pet.json")
+
+
 def transcript_pet():
-    """대화 기록 끝부분에서 가장 최근의 (종류, 이름)을 찾는다. 없으면 None."""
+    """대화 기록 전체에서 가장 최근의 (종류, 이름). 기록에 없으면 마지막으로 찾은 펫, 그것도 없으면 None."""
     path = data.get("transcript_path")
-    if not path or not os.path.exists(path):
-        return None
-    with open(path, "rb") as f:
-        f.seek(0, os.SEEK_END)
-        f.seek(max(0, f.tell() - 300_000))
-        text = f.read().decode("utf-8", errors="replace")
-    found = PET.findall(text)
-    return found[-1] if found else None
+    if path and os.path.exists(path):
+        with open(path, "rb") as f:
+            found = PET.findall(f.read().decode("utf-8", errors="replace"))
+        if found:
+            os.makedirs(STATE_DIR, exist_ok=True)
+            with open(PET_CACHE, "w", encoding="utf-8") as f:
+                json.dump(found[-1], f)
+            return found[-1]
+    if os.path.exists(PET_CACHE):
+        with open(PET_CACHE, encoding="utf-8") as f:
+            return tuple(json.load(f))
+    return None
 
 
 def pick_buddy():
@@ -139,7 +147,7 @@ if mode == "start":
         os.makedirs(STATE_DIR, exist_ok=True)
         for f in os.listdir(STATE_DIR):  # 하루 넘은 옛 상태 파일 정리
             p = os.path.join(STATE_DIR, f)
-            if now - os.path.getmtime(p) > 86400:
+            if f != "pet.json" and now - os.path.getmtime(p) > 86400:
                 os.remove(p)
         save_state({"start": now, "last": now - (TICK_SEC - FIRST_TICK_SEC)})  # 첫 알림만 FIRST_TICK_SEC에
 
