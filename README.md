@@ -1,48 +1,32 @@
-# claude-hooks
+# buddy-guard
 
-Claude Code용 hook 2개 모음. **Windows + Python 3** 전용이에요.
+Claude Code 플러그인. hook 2개 모음. **Windows + Python 3** 전용이에요.
 
 | 파일 | 이벤트 | 하는 일 |
 |---|---|---|
-| `block_env.py` | `PreToolUse` | `.env` 읽기를 막고, `git add/commit/push` 직전에 비밀키(API 키, 비밀번호 대입 등)를 검사해서 있으면 막아요. 막을 때는 캐릭터가 팝업으로 알려요 (`notify_done.py`와 같은 폴더에 있을 때) |
-| `notify_done.py` | `UserPromptSubmit` `PostToolUse` `Stop` | **긴 작업**(1분 이상)일 때만 캐릭터가 말해요. 작업 중에는 1분이 지나면 첫 "아직 하는 중" 팝업, 이후 3분마다, 끝나면 소리와 완료 팝업이에요. 말하는 캐릭터는 내 `/buddy` 펫(이름은 펫 이름, 말투는 펫 종류)이에요. 문구는 매번 랜덤이에요 |
+| `scripts/block_env.py` | `PreToolUse` | `.env` 읽기를 막고, `git add/commit/push` 직전에 비밀키(API 키, 비밀번호 대입 등)를 검사해서 있으면 막아요. 막을 때는 캐릭터가 팝업으로 알려요 (`notify_done.py`와 같은 폴더에 있을 때) |
+| `scripts/notify_done.py` | `UserPromptSubmit` `PostToolUse` `Stop` | **긴 작업**(1분 이상)일 때만 캐릭터가 말해요. 작업 중에는 1분이 지나면 첫 "아직 하는 중" 팝업, 이후 3분마다, 끝나면 소리와 완료 팝업이에요. 말하는 캐릭터는 내 `/buddy` 펫(이름은 펫 이름, 말투는 펫 종류)이에요. 문구는 매번 랜덤이에요 |
 
-## 설치
+## 설치 (플러그인)
 
-1. 파일을 `~/.claude/hooks`에 복사해요. 같은 이름의 파일이 있으면 덮어써지니 먼저 확인하세요.
+Claude Code 2.1.275 이상에서 한 줄이에요.
 
-   ```powershell
-   New-Item -ItemType Directory -Force "$HOME\.claude\hooks"
-   Copy-Item .\*.py "$HOME\.claude\hooks\"
-   ```
+```text
+/plugin install buddy-guard --marketplace ziieun978/buddy-guard
+```
 
-2. `~/.claude/settings.json`에 아래를 추가해요. 이미 `hooks`가 있으면 항목만 합쳐 주세요.
+터미널(PowerShell)에서 하려면 아래 두 줄이에요.
 
-   ```json
-   {
-     "hooks": {
-       "PreToolUse": [
-         {
-           "matcher": "Read|Grep|Glob|Bash",
-           "hooks": [{ "type": "command", "command": "python ~/.claude/hooks/block_env.py" }]
-         }
-       ],
-       "UserPromptSubmit": [
-         { "hooks": [{ "type": "command", "command": "python ~/.claude/hooks/notify_done.py start" }] }
-       ],
-       "PostToolUse": [
-         { "hooks": [{ "type": "command", "command": "python ~/.claude/hooks/notify_done.py tick" }] }
-       ],
-       "Stop": [
-         { "hooks": [{ "type": "command", "command": "python ~/.claude/hooks/notify_done.py done" }] }
-       ]
-     }
-   }
-   ```
+```powershell
+claude plugin marketplace add ziieun978/buddy-guard
+claude plugin install buddy-guard@buddy-guard
+```
 
-3. Claude Code를 새로 시작하고 `/hooks`에서 hook들이 보이는지 확인해요.
+설치 뒤 Claude Code를 새로 시작하고 `/hooks`에서 hook들이 보이는지 확인해요. **Windows + Python 3**이 필요해요.
 
-긴 작업의 기준은 `notify_done.py` 맨 위 `LONG_SEC`(완료 알림 기준, 60초), `FIRST_TICK_SEC`(첫 중간 알림, 60초), `TICK_SEC`(이후 간격, 180초)로 바꿀 수 있어요.
+이전에 `~/.claude/settings.json`에 이 hook들을 직접 등록해 뒀다면 지워 주세요. 그대로 두면 같은 알림이 두 번 떠요.
+
+긴 작업의 기준은 `scripts/notify_done.py` 맨 위 `LONG_SEC`(완료 알림 기준, 60초), `FIRST_TICK_SEC`(첫 중간 알림, 60초), `TICK_SEC`(이후 간격, 180초)로 바꿀 수 있어요. 플러그인은 업데이트하면 이 파일이 덮어써지니, 바꾼 값은 다시 확인하세요.
 
 ## 캐릭터 정하는 순서
 
@@ -63,7 +47,7 @@ Claude Code용 hook 2개 모음. **Windows + Python 3** 전용이에요.
 }
 ```
 
-내장 캐릭터를 늘리려면 `notify_done.py` 맨 위 `BUDDIES`에 항목을 추가하세요.
+내장 캐릭터를 늘리려면 `scripts/notify_done.py` 맨 위 `BUDDIES`에 항목을 추가하세요.
 
 ## 한계
 

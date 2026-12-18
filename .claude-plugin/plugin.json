@@ -1,0 +1,7 @@
+{
+  "name": "buddy-guard",
+  "version": "1.0.0",
+  "description": "내 /buddy 펫이 .env 접근과 비밀키 커밋을 막고, 긴 작업을 팝업으로 알려 주는 Windows용 hook 모음",
+  "author": { "name": "ziieun978", "url": "https://github.com/ziieun978" },
+  "repository": "https://github.com/ziieun978/buddy-guard"
+}

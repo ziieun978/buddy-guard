@@ -1,0 +1,15 @@
+{
+  "name": "buddy-guard",
+  "description": "내 /buddy 펫이 지켜 주는 Claude Code hook 모음 (Windows)",
+  "owner": {
+    "name": "ziieun978",
+    "url": "https://github.com/ziieun978"
+  },
+  "plugins": [
+    {
+      "name": "buddy-guard",
+      "source": "./",
+      "description": "내 /buddy 펫이 .env 접근과 비밀키 커밋을 막고, 긴 작업을 팝업으로 알려 주는 Windows용 hook 모음"
+    }
+  ]
+}
